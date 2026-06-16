@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataSense AI - Interactive Data Science Hub</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Master Data Science and Machine Learning with interactive models, quizzes, and an advanced AI chatbot.">
+  <meta name="keywords" content="Data Science, Machine Learning, AI Chatbot, Interactive Learning, Linear Regression, Quiz, Gamified Learning">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Prism.js for code syntax highlighting in chat -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="fa-solid fa-brain logo-icon"></i>
+          <span class="logo-text">DataSense <span class="accent-text">AI</span></span>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="playground" id="nav-playground">
+          <i class="fa-solid fa-flask"></i>
+          <span>Data Playground</span>
+        </button>
+        <button class="nav-item" data-tab="chatbot" id="nav-chatbot">
+          <i class="fa-solid fa-comments"></i>
+          <span>AI Chat Mentor</span>
+        </button>
+        <button class="nav-item" data-tab="roadmap" id="nav-roadmap">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>Learning Path</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="settings-btn" id="open-settings-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>API Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Sticky Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <button class="mobile-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h1 class="page-title" id="current-page-title">Dashboard</h1>
+        </div>
+
+        <!-- Gamification Status Indicators -->
+        <div class="header-right">
+          <!-- Streak Indicator -->
+          <div class="stat-pill streak-pill" title="Daily Active Streak">
+            <i class="fa-solid fa-fire fire-icon"></i>
+            <span id="streak-count">1</span> Day Streak
+          </div>
+
+          <!-- XP / Level Info -->
+          <div class="level-indicator">
+            <div class="level-badge" id="user-level-badge">LVL 1</div>
+            <div class="xp-bar-container">
+              <div class="xp-labels">
+                <span class="xp-text" id="xp-numbers">0 / 100 XP</span>
+              </div>
+              <div class="xp-progress-track">
+                <div class="xp-progress-fill" id="xp-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Model Pill -->
+          <div class="api-pill local" id="api-status-indicator" title="Click to configure API Key">
+            <span class="status-dot"></span>
+            <span id="api-status-text">Local Engine</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="view-container">
+        
+        <!-- DASHBOARD VIEW -->
+        <section class="view-panel active" id="view-dashboard">
+          <div class="dashboard-grid">
+            <!-- Welcome Header Card -->
+            <div class="dashboard-card welcome-card">
+              <div class="welcome-content">
+                <h2>Data Science Workspace</h2>
+                <p>Fit and evaluate machine learning models, complete curriculum modules, and query the AI mentor on statistical algorithms.</p>
+                <div class="welcome-actions">
+                  <button class="btn btn-primary" onclick="switchTab('roadmap')">
+                    <i class="fa-solid fa-play"></i> Resume Curriculum
+                  </button>
+                  <button class="btn btn-outline" onclick="switchTab('playground')">
+                    <i class="fa-solid fa-gears"></i> Model Playground
+                  </button>
+                </div>
+              </div>
+              <div class="welcome-visual">
+                <i class="fa-solid fa-chart-simple welcome-icon"></i>
+              </div>
+            </div>
+
+            <!-- Stats Overview Cards -->
+            <div class="stats-row">
+              <div class="dashboard-card stat-card">
+                <div class="stat-icon-container purple-glow">
+                  <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-label">Quizzes Completed</span>
+                  <span class="stat-value" id="stats-quizzes-completed">0</span>
+                </div>
+              </div>
+
+              <div class="dashboard-card stat-card">
+                <div class="stat-icon-container cyan-glow">
+                  <i class="fa-solid fa-gears"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-label">Models Trained</span>
+                  <span class="stat-value" id="stats-models-trained">0</span>
+                </div>
+              </div>
+
+              <div class="dashboard-card stat-card">
+                <div class="stat-icon-container green-glow">
+                  <i class="fa-solid fa-message"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-label">AI Chats Exchanged</span>
+                  <span class="stat-value" id="stats-chats-sent">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Learning Progress Track -->
+            <div class="dashboard-card progress-card">
+              <h3>Curriculum Progress</h3>
+              <div class="progress-details">
+                <div class="progress-info-row">
+                  <span>Overall Completion</span>
+                  <span id="overall-progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-large">
+                  <div class="progress-bar-fill" id="curriculum-progress-fill" style="width: 0%"></div>
+                </div>
+              </div>
+              <ul class="progress-steps-list">
+                <li class="step-item" id="dash-step-0">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span>1. Foundations & Python Setup</span>
+                </li>
+                <li class="step-item" id="dash-step-1">
+                  <i class="fa-regular fa-circle"></i>
+                  <span>2. Statistics & Probability</span>
+                </li>
+                <li class="step-item" id="dash-step-2">
+                  <i class="fa-regular fa-circle"></i>
+                  <span>3. Supervised Machine Learning</span>
+                </li>
+                <li class="step-item" id="dash-step-3">
+                  <i class="fa-regular fa-circle"></i>
+                  <span>4. Unsupervised & Clustering</span>
+                </li>
+                <li class="step-item" id="dash-step-4">
+                  <i class="fa-regular fa-circle"></i>
+                  <span>5. Deep Learning Foundations</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Quote & Quick Tool Card -->
+            <div class="dashboard-card quote-card">
+              <div class="card-glow"></div>
+              <h3>Data Science Inspiration</h3>
+              <blockquote id="daily-quote">
+                "Without data, you're just another person with an opinion."
+              </blockquote>
+              <cite id="daily-quote-author">— W. Edwards Deming</cite>
+              <button class="btn btn-text refresh-quote" id="new-quote-btn">
+                <i class="fa-solid fa-arrows-rotate"></i> Next Quote
+              </button>
+            </div>
+            
+            <!-- Quick Calculator Card -->
+            <div class="dashboard-card calculator-card">
+              <h3>Stat Calculator</h3>
+              <p class="card-desc">Quickly calculate basic metrics. Separate values by commas.</p>
+              <div class="calc-input-group">
+                <input type="text" id="calc-input" placeholder="12, 15, 23, 17, 9, 23, 14" value="12, 15, 23, 17, 9, 23, 14">
+                <button class="btn btn-secondary btn-icon" id="calc-btn"><i class="fa-solid fa-calculator"></i></button>
+              </div>
+              <div class="calc-results" id="calc-results">
+                <div class="calc-result-item"><span>Mean:</span> <strong id="calc-mean">-</strong></div>
+                <div class="calc-result-item"><span>Median:</span> <strong id="calc-median">-</strong></div>
+                <div class="calc-result-item"><span>Std Dev:</span> <strong id="calc-std">-</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DATA PLAYGROUND VIEW -->
+        <section class="view-panel" id="view-playground">
+          <div class="playground-layout">
+            <!-- Sidebar controls -->
+            <div class="playground-controls glass-panel">
+              <h3>Model Configuration</h3>
+              
+              <div class="control-group">
+                <label for="dataset-select">Select Dataset</label>
+                <select id="dataset-select">
+                  <option value="housing">Boston Housing (Regression)</option>
+                  <option value="penguins">Palmer Penguins (Classification)</option>
+                  <option value="custom">Upload Custom CSV...</option>
+                </select>
+                <!-- Custom Upload Div -->
+                <div class="custom-file-upload hidden" id="custom-upload-container">
+                  <input type="file" id="csv-file-input" accept=".csv">
+                  <label for="csv-file-input" class="csv-upload-label">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Choose CSV File
+                  </label>
+                  <span class="file-name" id="uploaded-file-name">No file selected</span>
+                </div>
+              </div>
+
+              <div class="control-group regression-only">
+                <label for="poly-degree">Regression Degree (Polynomial)</label>
+                <div class="slider-wrapper">
+                  <input type="range" id="poly-degree" min="1" max="4" value="1">
+                  <span class="slider-value" id="poly-degree-val">1 (Linear)</span>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label for="learning-rate">Learning Rate (η)</label>
+                <div class="slider-wrapper">
+                  <input type="range" id="learning-rate" min="0.001" max="0.5" step="0.005" value="0.05">
+                  <span class="slider-value" id="learning-rate-val">0.05</span>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label for="epochs">Training Epochs</label>
+                <div class="slider-wrapper">
+                  <input type="range" id="epochs" min="10" max="200" step="10" value="100">
+                  <span class="slider-value" id="epochs-val">100</span>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label for="train-split">Train/Test Split</label>
+                <div class="slider-wrapper">
+                  <input type="range" id="train-split" min="50" max="90" step="5" value="80">
+                  <span class="slider-value" id="train-split-val">80% Train</span>
+                </div>
+              </div>
+
+              <div class="playground-actions">
+                <button class="btn btn-primary btn-full" id="train-model-btn">
+                  <i class="fa-solid fa-circle-play"></i> Train Model
+                </button>
+                <button class="btn btn-outline btn-full" id="reset-playground-btn" disabled>
+                  <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+              </div>
+
+              <!-- Live Training Metrics -->
+              <div class="metrics-panel">
+                <h4>Training Progress & Metrics</h4>
+                <div class="metric-row">
+                  <span>Epoch:</span>
+                  <span class="metric-val" id="metric-epoch">0 / 0</span>
+                </div>
+                <div class="metric-row">
+                  <span>Current Loss:</span>
+                  <span class="metric-val" id="metric-loss">-</span>
+                </div>
+                <div class="metric-row score-row">
+                  <span id="metric-score-label">R² Score:</span>
+                  <span class="metric-val accent-text" id="metric-score">-</span>
+                </div>
+                <!-- Progress bar inside training metrics -->
+                <div class="training-bar-container">
+                  <div class="training-bar-fill" id="training-progress-fill" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visualization / Main area -->
+            <div class="playground-charts">
+              <!-- Visual Chart Card -->
+              <div class="dashboard-card chart-card">
+                <div class="chart-header">
+                  <h3 id="chart-title">Boston Housing: Price vs Rooms</h3>
+                  <div class="chart-legend" id="chart-legend-container"></div>
+                </div>
+                <div class="chart-wrapper">
+                  <canvas id="playground-canvas"></canvas>
+                </div>
+              </div>
+
+              <!-- Summary Data Inspector -->
+              <div class="dashboard-card data-inspector-card">
+                <h3>Dataset Table Preview (First 5 Rows)</h3>
+                <div class="table-container">
+                  <table class="data-table" id="dataset-preview-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Rooms (RM)</th>
+                        <th>Value ($k)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Injected via JavaScript -->
+                    </tbody>
+                  </table>
+                </div>
+                <div class="summary-stats-box" id="summary-stats-box">
+                  <!-- Statistical summaries -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI CHAT MENTOR VIEW -->
+        <section class="view-panel" id="view-chatbot">
+          <div class="chat-layout">
+            <!-- Sidebar for Gamified achievements & commands -->
+            <div class="chat-sidebar glass-panel">
+              <div class="chat-sidebar-section">
+                <h3><i class="fa-solid fa-trophy yellow-icon"></i> Learning Quest</h3>
+                <p class="quest-description">Level up your data science skills. Complete the challenge to earn bonus XP!</p>
+                <div class="quest-card" id="chat-quest-card">
+                  <h4 id="quest-title">Variable Types Challenge</h4>
+                  <p id="quest-desc">Type the answer: Is 'Temperature' numerical continuous or numerical discrete?</p>
+                  <div class="quest-input-area">
+                    <input type="text" id="quest-answer-input" placeholder="Type answer here...">
+                    <button class="btn btn-secondary btn-icon" id="quest-submit-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                  </div>
+                  <div class="quest-feedback hidden" id="quest-feedback"></div>
+                </div>
+              </div>
+
+              <div class="chat-sidebar-section">
+                <h3><i class="fa-solid fa-terminal"></i> Quick Commands</h3>
+                <p class="command-desc">Type these in chat or click to run:</p>
+                <div class="command-pills">
+                  <button class="command-pill" onclick="triggerCommand('/challenge')">
+                    <code>/challenge</code> - Get a coding puzzle
+                  </button>
+                  <button class="command-pill" onclick="triggerCommand('/status')">
+                    <code>/status</code> - View current XP stats
+                  </button>
+                  <button class="command-pill" onclick="triggerCommand('/help')">
+                    <code>/help</code> - Show chatbot tips
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Active badges panel -->
+              <div class="chat-sidebar-section">
+                <h3><i class="fa-solid fa-award"></i> Unlocked Badges</h3>
+                <div class="badges-grid" id="unlocked-badges-container">
+                  <!-- Instantiated by Javascript -->
+                  <div class="badge-item locked" title="Initiate your first query with AI Mentor">
+                    <i class="fa-solid fa-seedling"></i>
+                    <span>Hello World</span>
+                  </div>
+                  <div class="badge-item locked" title="Train a model in the Playground">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>Model Maker</span>
+                  </div>
+                  <div class="badge-item locked" title="Earn a perfect score on any Quiz">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>Quiz Master</span>
+                  </div>
+                  <div class="badge-item locked" title="Answer 3 challenges correctly">
+                    <i class="fa-solid fa-code"></i>
+                    <span>Code Cadet</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat Window panel -->
+            <div class="chat-window-container glass-panel">
+              <div class="chat-window-header">
+                <div class="chat-bot-identity">
+                  <div class="bot-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                  </div>
+                  <div class="bot-status-info">
+                    <h4>DataSense AI Mentor</h4>
+                    <span class="bot-subtext">Active &bull; Interactive Guide</span>
+                  </div>
+                </div>
+                <button class="btn btn-outline btn-small" id="chat-clear-btn">
+                  <i class="fa-solid fa-trash-can"></i> Clear Chat
+                </button>
+              </div>
+
+              <!-- Chat messages display -->
+              <div class="chat-messages" id="chat-messages-container">
+                <!-- Greeting message -->
+                <div class="chat-bubble bot">
+                  <div class="bubble-content">
+                    <p>Hello! I am your <strong>DataSense AI Mentor</strong>. I'm here to help you learn Data Science, statistics, and machine learning.</p>
+                    <p>You can ask me questions, request python snippets, or try out some coding challenges!</p>
+                    <p><em>Tip: Type <code>/challenge</code> to request an interactive coding challenge and earn XP!</em></p>
+                  </div>
+                  <span class="bubble-time">12:00 PM</span>
+                </div>
+              </div>
+
+              <!-- Typing Indicator -->
+              <div class="typing-indicator hidden" id="chat-typing-indicator">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+              </div>
+
+              <!-- Quick action chips -->
+              <div class="quick-chips">
+                <button class="chip" onclick="sendQuickMessage('Explain Linear Regression')">Explain Linear Regression</button>
+                <button class="chip" onclick="sendQuickMessage('Show me a Python Random Forest example')">Python Random Forest Code</button>
+                <button class="chip" onclick="sendQuickMessage('What is Overfitting?')">What is Overfitting?</button>
+                <button class="chip" onclick="sendQuickMessage('How do I handle missing values in data?')">Handling Missing Data</button>
+              </div>
+
+              <!-- Input bar -->
+              <form class="chat-input-bar" id="chat-form">
+                <input type="text" id="chat-input" placeholder="Ask a data science question, or run /challenge..." autocomplete="off">
+                <button type="submit" class="btn btn-primary" id="chat-send-btn">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEARNING PATH VIEW -->
+        <section class="view-panel" id="view-roadmap">
+          <div class="roadmap-layout">
+            <div class="roadmap-header">
+              <h2>Data Science Learning Curriculum</h2>
+              <p>Complete each level by reviewing the content and passing the test. Each quiz rewards you with +50 XP and unlocks the next stage!</p>
+            </div>
+
+            <!-- Roadmap Path Timeline -->
+            <div class="roadmap-timeline" id="roadmap-timeline-container">
+              <!-- Rendered via roadmap.js -->
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal (API Configuration) -->
+  <div class="modal-overlay hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-gear"></i> Developer API Settings</h3>
+        <button class="close-btn" id="close-settings-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>To upgrade your chatbot from local rules to full generative responses, you can enter a <strong>Google Gemini API Key</strong>. The key is saved locally in your browser storage and never leaves your machine.</p>
+        
+        <div class="form-group">
+          <label for="gemini-api-key">Gemini API Key</label>
+          <input type="password" id="gemini-api-key" placeholder="AIzaSy...">
+          <small class="help-text">Get a free key from the <a href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio</a>.</small>
+        </div>
+
+        <div class="api-key-status" id="api-key-status-msg">
+          <!-- Dynamically updated status -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="clear-api-key-btn">Clear Key</button>
+        <button class="btn btn-primary" id="save-api-key-btn">Save Configurations</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Modal -->
+  <div class="modal-overlay hidden" id="quiz-modal">
+    <div class="modal-card quiz-card-modal">
+      <div class="modal-header">
+        <h3 id="quiz-modal-title">Quiz: Foundational Math</h3>
+        <button class="close-btn" id="close-quiz-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Quiz progress indicator -->
+        <div class="quiz-progress-indicator">
+          <span>Question <span id="quiz-current-question-num">1</span> of <span id="quiz-total-questions-num">3</span></span>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 33%"></div>
+          </div>
+        </div>
+
+        <!-- Question description -->
+        <div class="quiz-question-container">
+          <p class="quiz-question-text" id="quiz-question-text">What is the formula for calculating Mean Squared Error (MSE)?</p>
+          <div class="quiz-options" id="quiz-options-container">
+            <!-- Rendered by roadmap.js -->
+          </div>
+        </div>
+
+        <!-- Question feedback description -->
+        <div class="quiz-feedback-box hidden" id="quiz-feedback-box">
+          <div class="feedback-heading">
+            <i class="fa-solid fa-circle-check"></i> <span id="quiz-feedback-title">Correct!</span>
+          </div>
+          <p id="quiz-feedback-text">Mean Squared Error squares the differences between true values and predicted values and averages them.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="quiz-next-btn" disabled>Next Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Libraries -->
+  <!-- Chart.js for interactive model plotting -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Marked.js for markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Prism.js for code rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+
+  <!-- Application Modules -->
+  <script src="app.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="playground.js"></script>
+  <script src="roadmap.js"></script>
+</body>
+</html>
